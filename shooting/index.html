@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#54c8df">
+  <title>投个球 · JUST SHOOT</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="hud-layout.css">
+  <link rel="stylesheet" href="product.css">
+  <link rel="stylesheet" href="brand.css">
+</head>
+<body>
+  <main id="app">
+    <canvas id="game" aria-label="3D 篮球投篮挑战"></canvas>
+    <section id="fallback" class="fallback" hidden><strong>当前设备暂时无法启动 3D 场景</strong><span>请升级小红书客户端或更换支持 WebGL 的设备后重试。</span></section>
+    <div id="distance-transition" class="distance-transition" aria-live="polite"><small>移动到新点位</small><strong id="distance-transition-copy">距离 3.3 米</strong><span>观察镜头拉远</span></div>
+    <aside id="final-banner" class="final-banner" aria-live="polite" hidden>
+      <strong>THE FINAL SHOT</strong><b>最后一投</b><span>只差这一球。</span>
+    </aside>
+    <div id="feedback" class="feedback" aria-live="assertive"></div>
+    <header id="session-hud" class="session-hud" hidden>
+      <button type="button" id="pause-button" class="coast-pill pause-icon" aria-label="暂停"></button>
+      <div class="session-spot">
+        <button type="button" id="spot-button" class="coast-pill" hidden>点位 01 / 13 ▾</button>
+        <span id="challenge-point" class="coast-pill">点位 01 / 13</span>
+        <div id="challenge-dots" aria-hidden="true"></div>
+        <small id="spot-distance">2.8 米 · 命中前进</small>
+      </div>
+      <span id="challenge-attempts" class="coast-pill">出手 <b id="attempts">0</b></span>
+      <button type="button" id="meter-button" class="coast-pill" aria-pressed="true" hidden>力度 开</button>
+    </header>
+    <section id="play-ui" class="play-ui disabled" hidden>
+      <p id="first-shot-tip" hidden>长按蓄力，松手投篮</p>
+      <div id="practice-meter" class="practice-meter" aria-hidden="true" hidden>
+        <div class="meter-caption">最佳出手区间</div>
+        <div class="charge-track"><span id="charge-fill" class="charge-fill"></span><span id="charge-zone"></span><span id="charge-needle"></span></div>
+        <div class="meter-scale"><span>力度小</span><span>力度大</span></div>
+        <strong class="meter-ready">✓ 最佳出手时机</strong>
+      </div>
+      <div class="shot-controls">
+        <button id="prev-spot" class="coast-pill" type="button" hidden aria-label="上一个点位">‹</button>
+        <button id="shoot-button" class="shoot-button" type="button" aria-label="按住蓄力，松手投篮"><span>按住</span><small>松手投篮</small></button>
+        <button id="next-spot" class="coast-pill" type="button" hidden aria-label="下一个点位">›</button>
+      </div>
+    </section>
+    <div hidden>
+      <button id="sound-toggle" type="button"></button>
+      <button id="coast-sound-toggle" type="button"></button>
+      <button id="crowd-sound-toggle" type="button"></button>
+      <span id="quality-mode"></span><span id="fps-label"></span>
+      <span id="status"></span>
+    </div>
+    <section id="intro" class="coast-home" aria-labelledby="home-title">
+      <header class="home-title">
+        <div class="brand-mark"><i class="brand-ball" aria-hidden="true"></i><i class="brand-orbit" aria-hidden="true"></i>
+          <h1 id="home-title">投个球</h1><b lang="en">JUST SHOOT</b>
+        </div>
+        <p>操作很简单，投进可不一定。</p>
+      </header>
+      <nav class="home-actions" aria-label="游戏菜单">
+        <button type="button" id="start-button" class="coast-button gold mode-card" disabled><i aria-hidden="true">🏆</i><span><strong>闯关投</strong><small>13 个点位，多少投能通关？</small></span></button>
+        <button type="button" id="practice-button" class="coast-button cream mode-card" disabled><i aria-hidden="true">◎</i><span><strong>随心投</strong><small>没有限制，想投就投</small></span></button>
+        <button type="button" class="coast-button mode-card coming-next" data-panel="together"><i aria-hidden="true">♟</i><span><strong>一起投</strong><small>敬请期待</small></span><b aria-hidden="true">🔒</b></button>
+        <div class="home-tools">
+          <button type="button" class="coast-pill" data-panel="records"><i aria-hidden="true">★</i>我的纪录</button>
+          <button type="button" class="coast-pill" data-panel="settings"><i aria-hidden="true">⚙</i>设置</button>
+          <button type="button" class="coast-pill" data-panel="help"><i aria-hidden="true">?</i>怎么玩</button>
+        </div>
+      </nav>
+    </section>
+    <section id="product-panel" class="product-panel" role="dialog" aria-modal="true" aria-labelledby="panel-title" hidden>
+      <div class="panel-sheet">
+        <header><h2 id="panel-title"></h2><button id="panel-close" class="coast-button cream" type="button" aria-label="关闭">×</button></header>
+        <div id="panel-body"></div>
+      </div>
+    </section>
+    <section id="result" class="victory-result" role="dialog" aria-modal="true" aria-labelledby="result-title" hidden>
+      <header class="victory-heading">
+        <h1 id="result-title">挑战成功</h1>
+      </header>
+      <div class="victory-summary">
+        <div class="victory-score"><span>总出手次数</span><strong id="final-score">0</strong></div>
+        <p id="result-stats" class="victory-stats"></p>
+        <p id="result-best" class="victory-best" hidden></p>
+        <div class="victory-actions">
+          <button id="retry-button" class="primary-button" type="button">再闯一次</button>
+          <button id="menu-button" type="button">返回首页</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="shot-model.js"></script>
+  <script src="ball-physics.js"></script>
+  <script src="charge-feel.js"></script>
+  <script src="final-shot.js"></script>
+  <script src="coast-mix.js"></script>
+  <script src="coast-quality.js"></script>
+  <script src="coast-life.js"></script>
+  <script src="coast-scene.js"></script>
+  <script src="crowd-director.js"></script>
+  <script src="crowd-scene.js"></script>
+  <script src="practice-windows.js"></script>
+  <script src="product.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+{
+  "license": "CC0-1.0",
+  "modifications": "cropped, faded, downmixed; net sample highpass and lowpass filtered",
+  "sources": [
+    {
+      "author": "hchehabi14",
+      "url": "https://freesound.org/people/hchehabi14/sounds/786013/",
+      "files": [
+        "bounce.mp3",
+        "board.mp3"
+      ]
+    },
+    {
+      "author": "reedhos",
+      "url": "https://freesound.org/people/reedhos/sounds/244348/",
+      "files": [
+        "rim-1.mp3",
+        "rim-2.mp3"
+      ]
+    },
+    {
+      "author": "Hann90",
+      "url": "https://freesound.org/people/Hann90/sounds/518048/",
+      "files": [
+        "swish-v2.mp3"
+      ]
+    }
+  ],
+  "generatedSpeech": {
+    "model": "KittenML/kitten-tts-nano-0.1",
+    "modelLicense": "Apache-2.0",
+    "url": "https://huggingface.co/KittenML/kitten-tts-nano-0.1",
+    "runtime": "ONNX Runtime 1.32.0, offline asset generation",
+    "speaker": "expr-voice-4-f",
+    "source": "Original English phrases",
+    "files": [
+      "voice-swish.mp3",
+      "voice-money.mp3",
+      "voice-nice_shot.mp3",
+      "voice-oh_yeah.mp3",
+      "voice-so_close.mp3",
+      "voice-come_on.mp3",
+      "voice-on_fire.mp3",
+      "voice-finally.mp3",
+      "voice-next_up.mp3",
+      "voice-from_downtown.mp3",
+      "voice-rim_in.mp3",
+      "voice-rim_out.mp3",
+      "voice-penultimate.mp3",
+      "voice-champion.mp3"
+    ]
+  },
+  "coastFieldRecordings": {
+    "license": "CC0-1.0",
+    "material": "Public Freesound HQ previews, edited offline as mono",
+    "sources": [
+      {
+        "author": "SamsterBirdies",
+        "url": "https://freesound.org/people/SamsterBirdies/sounds/578524/",
+        "files": [
+          "coast-surf.mp3"
+        ],
+        "edit": "36 s crossfaded ocean loop"
+      },
+      {
+        "author": "Borgory",
+        "url": "https://freesound.org/people/Borgory/sounds/751473/",
+        "files": [
+          "coast-wind.mp3"
+        ],
+        "edit": "17 s crossfaded wind and leaves loop"
+      },
+      {
+        "author": "amholma",
+        "url": "https://freesound.org/people/amholma/sounds/376795/",
+        "files": [
+          "coast-break-1.mp3",
+          "coast-break-2.mp3"
+        ],
+        "edit": "Two small shore washes, shaped with fades"
+      },
+      {
+        "author": "AlienXXX",
+        "url": "https://freesound.org/people/AlienXXX/sounds/798340/",
+        "files": [
+          "coast-gull-1.mp3",
+          "coast-gull-2.mp3",
+          "coast-gull-3.mp3",
+          "coast-gull-4.mp3"
+        ],
+        "edit": "Four sections of separate recorded calls, filtered for distance"
+      }
+    ],
+    "stage3Change": "Surf loop and both shore wash masters reduced by 4.73 dB"
+  },
+  "crowdFieldRecordings": {
+    "license": "CC0-1.0",
+    "material": "Public Freesound HQ previews, filtered and edited as mono",
+    "sources": [
+      {
+        "author": "IENBA",
+        "url": "https://freesound.org/people/IENBA/sounds/653920/",
+        "files": [
+          "crowd-idle.mp3"
+        ]
+      },
+      {
+        "author": "Breviceps",
+        "url": "https://freesound.org/people/Breviceps/sounds/462362/",
+        "files": [
+          "crowd-clap.mp3",
+          "crowd-clap-alt.mp3"
+        ]
+      },
+      {
+        "author": "laft2k",
+        "url": "https://freesound.org/people/laft2k/sounds/437667/",
+        "files": [
+          "crowd-near.mp3"
+        ]
+      },
+      {
+        "author": "jayfrosting",
+        "url": "https://freesound.org/people/jayfrosting/sounds/333420/",
+        "files": [
+          "crowd-cheer.mp3"
+        ]
+      },
+      {
+        "author": "ShangusBurger",
+        "url": "https://freesound.org/people/ShangusBurger/sounds/763830/",
+        "files": [
+          "crowd-cheer-alt.mp3"
+        ]
+      },
+      {
+        "author": "SoundsExciting",
+        "url": "https://freesound.org/people/SoundsExciting/sounds/365132/",
+        "files": [
+          "crowd-hype.mp3",
+          "crowd-final.mp3"
+        ]
+      }
+    ]
+  }
+}

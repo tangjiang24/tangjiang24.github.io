@@ -1,0 +1,133 @@
+:root {
+  --coast-deep:#103d53;
+  --coast-cream:#fff8e8;
+  --coast-gold:#ffd689;
+  --coast-ink:#153747;
+  --edge-left:18px;
+  --edge-right:18px;
+  --edge-top:14px;
+  --edge-bottom:16px;
+}
+@supports (padding:env(safe-area-inset-top)) {
+  :root {
+    --edge-left:calc(18px + env(safe-area-inset-left));
+    --edge-right:calc(18px + env(safe-area-inset-right));
+    --edge-top:calc(14px + env(safe-area-inset-top));
+    --edge-bottom:calc(16px + env(safe-area-inset-bottom));
+  }
+}
+#app [hidden] {display:none!important}
+#app {min-height:0}
+.coast-pill,.coast-button {
+  min-height:44px;min-width:44px;padding:0 10px;border:none;border-radius:12px;
+  display:inline-flex;align-items:center;justify-content:center;text-align:center;
+  background:rgba(16,61,83,.95);color:var(--coast-cream);font-size:14px;font-weight:750;
+}
+.coast-button.gold {background:var(--coast-gold);color:var(--coast-ink)}
+.coast-button.cream {background:#edf4ee;color:var(--coast-ink)}
+button.coast-pill:disabled {opacity:.66}
+.coast-home,.product-panel,.victory-result,#fallback {position:absolute;top:0;right:0;bottom:0;left:0}
+.coast-home {z-index:10;background:linear-gradient(rgba(9,42,63,.65),transparent 27%,transparent 52%,rgba(9,42,63,.94))}
+.home-title,.home-actions,.session-hud,.panel-sheet {
+  position:absolute;left:var(--edge-left);right:var(--edge-right);
+  width:auto;max-width:420px;margin:0 auto;
+}
+.home-title {top:var(--edge-top);color:var(--coast-cream)}
+.home-title h1 {font-size:36px;line-height:1.14;margin:0;text-shadow:0 2px 12px var(--coast-deep)}
+.home-title p {margin:6px 0 0;font-size:13px}
+.home-actions {bottom:var(--edge-bottom);display:flex;flex-direction:column}
+.home-actions > * + * {margin-top:6px}
+.home-actions .coast-button {font-size:16px}
+.coming-next {min-height:32px;color:#d0e2e6;background:rgba(21,62,78,.88);font-size:12px}
+.home-tools {display:flex;justify-content:center}
+.home-tools button + button {margin-left:6px}
+.session-hud {z-index:5;top:var(--edge-top);display:grid;grid-template-columns:1fr auto 1fr;align-items:start}
+.session-hud > :first-child {justify-self:start}
+.session-hud > :nth-child(n+3) {justify-self:end;grid-column:3;grid-row:1}
+.session-hud b {margin-left:4px}
+.session-spot {text-align:center}
+.session-spot small {
+  display:block;margin-top:4px;color:#fff9ed;font-size:12px;
+  text-shadow:0 1px 3px #062638,0 1px 8px #062638;
+}
+.play-ui {
+  height:auto;left:var(--edge-left);right:var(--edge-right);bottom:var(--edge-bottom);
+  padding:0;align-items:center;transform:none;max-width:420px;margin:auto;
+}
+.play-ui.disabled {transform:none;opacity:.75}
+.shot-controls {width:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;justify-items:center}
+#shoot-button {
+  grid-column:2;grid-row:1;position:relative;right:auto;bottom:auto;width:82px;height:82px;
+  background:var(--coast-gold);color:var(--coast-ink);border:0;
+  box-shadow:0 4px 0 #b98045,0 6px 18px rgba(9,42,63,.36);
+}
+#shoot-button small {color:inherit}
+#shoot-button.pressing {box-shadow:0 1px 0 #b98045;transform:translateY(3px) scale(.96)}
+#prev-spot {grid-column:1;grid-row:1}
+#next-spot {grid-column:3;grid-row:1}
+.practice-meter {
+  width:78%;max-width:315px;margin:0 auto 10px;padding:6px 9px;
+  display:flex;align-items:center;border-radius:10px;background:var(--coast-deep);font-size:12px;
+}
+.practice-meter .charge-track {flex:1;height:7px;margin-left:7px;background:#567989}
+.practice-meter .charge-fill {background:var(--coast-gold)}
+#first-shot-tip {
+  margin:0 0 8px;background:var(--coast-deep);color:var(--coast-cream);
+  border-radius:10px;padding:4px 10px;font-size:12px;
+}
+.distance-transition {pointer-events:none;top:calc(var(--edge-top) + 66px)!important}
+.final-banner {bottom:calc(var(--edge-bottom) + 100px)}
+#app:not(.challenge-session) .distance-transition {display:none}
+.product-panel {z-index:24;background:rgba(8,39,56,.46)}
+.panel-sheet {
+  color-scheme:light;
+  bottom:var(--edge-bottom);max-height:calc(100% - var(--edge-top) - var(--edge-bottom));
+  overflow:auto;padding:14px;border-radius:17px;background:#f9f5e9;color:var(--coast-ink);
+  box-shadow:0 8px 40px rgba(14,49,69,.45);touch-action:pan-y;
+}
+.panel-sheet header,.setting-row {display:flex;align-items:center;justify-content:space-between}
+.panel-sheet h2 {margin:0;font-size:20px}
+.panel-sheet p {margin:6px 0;line-height:1.55}
+#panel-body > .coast-button {display:flex;width:100%;margin-top:6px}
+.setting-row {min-height:44px;border-bottom:1px solid #dae4dd}
+.setting-row input {width:24px;height:24px}
+.setting-row select {min-height:44px;padding:0 8px;background:#fff;border:1px solid #9db6b9;border-radius:8px;color:var(--coast-ink)}
+.storage-status {font-size:12px;color:#704509}
+.record-grid {display:grid;grid-template-columns:1fr auto;grid-gap:7px;margin:10px 0 0}
+.record-grid dd {margin:0;font-weight:750;text-align:right}
+.record-grid .record-best {font-size:19px}
+.court-map {
+  position:relative;height:230px;margin:8px 0;border-radius:12px;
+  background:#deefeb;color:#729893;overflow:hidden;
+}
+.court-map svg {position:absolute;top:0;left:0;width:100%;height:100%}
+.map-dot {
+  position:absolute;transform:translate(-50%,-50%);width:12px;height:12px;
+  border-radius:50%;background:#17536c;color:#fff;text-align:center;font-size:8px;line-height:12px;
+}
+.map-dot.active {background:var(--coast-gold);color:var(--coast-ink)}
+.spot-grid {display:grid;grid-template-columns:repeat(5,1fr);grid-gap:4px}
+.spot-grid button[aria-pressed=true] {background:var(--coast-gold);color:var(--coast-ink)}
+.victory-result {padding:var(--edge-top) var(--edge-right) var(--edge-bottom) var(--edge-left)}
+.victory-heading h1 {font-family:inherit;font-weight:900;line-height:1.15;font-size:32px;font-style:normal;letter-spacing:0}
+.victory-score strong {color:var(--coast-gold);font-style:normal;letter-spacing:-.04em}
+.victory-stats,.victory-best {margin:4px 0;font-size:14px}
+.victory-actions {margin-top:10px}
+.victory-actions button {height:46px;font-size:16px}
+.victory-actions .primary-button {background:var(--coast-gold);color:var(--coast-ink)}
+#app.victory-scene .session-hud {visibility:hidden}
+@media(max-height:620px) {
+  .home-title h1 {font-size:28px}
+  .court-map {height:176px}
+  #shoot-button {width:70px;height:70px}
+}
+@media(orientation:landscape) and (max-height:479px) {
+  .home-title,.home-actions {max-width:260px;margin-left:0}
+  .home-title h1 {font-size:24px}
+  .home-title p {display:none}
+  .play-ui {margin-right:0;max-width:265px}
+  .session-hud {max-width:none}
+  .panel-sheet {max-width:360px}
+}
+
+#shoot-button {touch-action:none}

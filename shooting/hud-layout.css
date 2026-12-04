@@ -1,0 +1,111 @@
+.hud{top:64px;top:calc(env(safe-area-inset-top,0px) + 60px);grid-template-columns:76px 1fr 76px;gap:8px}
+.hud-card{height:34px;border-radius:11px;flex-direction:row;box-shadow:0 3px 10px rgba(0,0,0,.12)}
+.hud-card small{font-size:10px;margin-right:7px;letter-spacing:0}
+.hud-card b{font-size:20px}
+.feedback.miss.show{font-size:22px;font-size:clamp(19px,5.5vw,28px);letter-spacing:0;white-space:nowrap;animation:miss-readable 2.5s ease both}
+@keyframes miss-readable{0%{opacity:0;transform:translate(-50%,-35%) scale(.9)}10%,88%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-65%) scale(1)}}
+.point-banner{top:106px;top:calc(env(safe-area-inset-top,0px) + 102px)}
+.icon-button{left:14px;bottom:132px;bottom:calc(env(safe-area-inset-bottom,0px) + 132px);width:30px;height:28px;border-radius:9px}
+
+/* Fit wide phone viewports without shifting the gameplay camera anchors. */
+@media (orientation:landscape) and (max-height:479px){
+  #app{min-height:0}
+  .play-ui{height:84px}
+  .shoot-button{width:76px;height:76px}
+  .shoot-button span{font-size:18px}
+  .icon-button{bottom:102px;bottom:calc(env(safe-area-inset-bottom,0px) + 102px)}
+}
+
+#coast-sound-toggle{left:51px}
+#coast-sound-toggle[aria-pressed="false"]{opacity:.65}
+#coast-sound-toggle[hidden]{display:none}
+
+#crowd-sound-toggle{left:88px}
+#crowd-sound-toggle[aria-pressed="false"]{opacity:.65}
+#crowd-sound-toggle[hidden]{display:none}
+.final-banner {
+  position:absolute;z-index:8;left:50%;bottom:124px;
+  bottom:calc(124px + env(safe-area-inset-bottom,0px));
+  width:260px;max-width:78%;padding:10px 12px;
+  text-align:center;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(9,33,52,.92) 24%,rgba(9,33,52,.92) 76%,transparent);
+  text-shadow:0 2px 6px #082539;
+  animation:final-entrance 2s ease both;
+}
+.final-banner strong,.final-banner b,.final-banner span {display:block}
+.final-banner strong,.victory-heading h1,.victory-score strong {
+  font-family:"Arial Black",Arial,sans-serif;font-weight:900;font-style:italic;
+}
+.final-banner strong {color:#ffdb85;font-size:24px;letter-spacing:-.04em}
+.final-banner b {font-size:15px}
+.final-banner span {font-size:12px;margin-top:2px}
+@keyframes final-entrance {
+  0% {opacity:0;transform:translate(-50%,7px) scale(.96)}
+  7.5% {opacity:1;transform:translate(-50%,0) scale(1.05)}
+  17.5%,75% {opacity:1;transform:translate(-50%,0) scale(1)}
+  100% {opacity:0;transform:translate(-50%,-5px) scale(1)}
+}
+.victory-scene .hud,.victory-scene .point-banner,.victory-scene .play-ui,
+.victory-scene .distance-transition,.victory-scene .quality {visibility:hidden}
+#app.victory-scene {min-height:0}
+.victory-result {
+  position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;
+  align-items:center;justify-content:space-between;text-align:center;color:#fff8e9;
+  padding:40px 18px 18px;
+  padding:calc(env(safe-area-inset-top,0px) + 40px) 18px calc(env(safe-area-inset-bottom,0px) + 18px);
+  background:linear-gradient(180deg,rgba(6,27,46,.93),rgba(6,27,46,.52) 17%,
+    transparent 34%,transparent 52%,rgba(6,28,47,.75) 73%,#071c30 100%);
+  animation:victory-fade var(--result-enter,650ms) ease both;
+}
+.victory-result[hidden],.final-banner[hidden] {display:none}
+.victory-heading,.victory-score,.victory-stats,.victory-actions {
+  animation:victory-rise var(--result-enter,650ms) ease-out both;
+}
+.victory-heading span,.victory-score b {font-size:11px;font-weight:800;letter-spacing:.28em}
+.victory-heading h1 {
+  margin:2px 0;color:#ffda80;font-size:42px;line-height:1.05;letter-spacing:-.075em;
+  text-shadow:0 3px 0 #473221,0 5px 15px rgba(4,18,32,.54);
+}
+.victory-heading p {margin:5px 0;font-size:15px;font-weight:800}
+.victory-summary {width:100%;max-width:430px}
+.victory-score {animation-name:victory-score-rise}
+.victory-score span,.victory-score b {display:block}
+.victory-score span {font-size:15px;font-weight:750}
+.victory-score strong {
+  display:block;font-size:76px;line-height:.98;letter-spacing:-.07em;
+  font-variant-numeric:tabular-nums;text-shadow:0 4px 14px rgba(4,18,32,.66);
+}
+.victory-score b {color:#ffda80;margin-top:4px}
+.victory-stats {margin:8px 0 14px;font-size:17px;animation-name:victory-stats-rise}
+.victory-actions {display:flex;animation-name:victory-actions-rise}
+.victory-actions button {height:48px;font-size:18px;font-weight:800}
+.victory-actions .primary-button {flex:1.2;margin-right:9px}
+#menu-button {
+  flex:1;border:1px solid rgba(237,249,255,.42);border-radius:14px;
+  background:rgba(16,53,75,.68);color:#f5fbff;
+}
+@keyframes victory-fade {from {opacity:0} to {opacity:1}}
+@keyframes victory-rise {from {opacity:0;transform:translateY(8px)} 55%,100% {opacity:1;transform:none}}
+@keyframes victory-score-rise {0%,16% {opacity:0;transform:translateY(10px)} 76%,100% {opacity:1;transform:none}}
+@keyframes victory-stats-rise {0%,32% {opacity:0;transform:translateY(6px)} 90%,100% {opacity:1;transform:none}}
+@keyframes victory-actions-rise {0%,45% {opacity:0;transform:translateY(6px)} 100% {opacity:1;transform:none}}
+@media (max-height:620px) {
+  .final-banner {
+    bottom:102px;bottom:calc(102px + env(safe-area-inset-bottom,0px));
+    padding:5px 10px;
+  }
+  .final-banner strong {font-size:20px}
+  .victory-heading h1 {font-size:34px}
+  .victory-score strong {font-size:58px}
+  .victory-actions button {height:42px}
+}
+@media (orientation:landscape) and (max-height:479px) {
+  .final-banner {left:22%;max-width:38%}
+}
+@media (prefers-reduced-motion:reduce) {
+  .final-banner {animation-name:final-entrance-opacity;animation-duration:2s!important}
+  @keyframes final-entrance-opacity {
+    0%,100% {opacity:0;transform:translateX(-50%)}
+    8%,75% {opacity:1;transform:translateX(-50%)}
+  }
+}
