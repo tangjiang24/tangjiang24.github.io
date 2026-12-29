@@ -17,13 +17,16 @@ function createWorld(canvas) {
     varying vec3 rgb;
     void main(){
       vec3 p=pos;
-      p.x+=fall*p.y*.32; p.y*=1.-fall;
+      // Tilt and break upper storeys outward before settling into rubble.
+      p.x+=fall*p.y*(.28+.18*sign(p.x));
+      p.z+=fall*p.y*.17*sign(p.z);
+      p.y*=1.-fall;
       vec3 v=p+shift-eye;
       float z=v.z*lens.z+v.y*lens.w;
       gl_Position=vec4(v.x*lens.x,(v.y*lens.z-v.z*lens.w)*lens.y, z*1.001-0.21,z);
       float ao=.78+.22*smoothstep(0.,2.,p.y);
       float sun=1.+.075*sin(p.x*.8+p.z*.68)+.12*step(5.,p.y);
-      rgb=mix(tint*(p.y<.13?1.:ao)*sun,vec3(.80,.872,.906),smoothstep(24.,124.,z)*.86);
+      rgb=mix(tint*(p.y<.13?1.:ao)*sun,vec3(.80,.872,.906),smoothstep(42.,146.,z)*.79);
     }`);
   shader(gl.FRAGMENT_SHADER,`
     precision mediump float; varying vec3 rgb;
@@ -35,7 +38,7 @@ function createWorld(canvas) {
   const pos=gl.getAttribLocation(program,'pos'), tint=gl.getAttribLocation(program,'tint');
   gl.enableVertexAttribArray(pos);gl.enableVertexAttribArray(tint);gl.enable(gl.DEPTH_TEST);
   const meshes=[];
-  let data=[], seed=1, level, floor, boards, gate;
+  let data=[], seed=1, level, floor, boards, gate, patrol, city, rubble;
   function rand(){seed=(seed*16807)%2147483647;return seed/2147483647}
   function save(){
     const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);
@@ -116,17 +119,18 @@ function createWorld(canvas) {
     roof(x,h+.45,z,w+.66,w+.66,!level);
   }
   function background(){
-    block(0,-1,22,200,1,165,level===0?0x969349:0xb79b73);
+    block(0,-1,22,330,1,255,level===0?0x969349:0xb79b73);
     for(let j=0;j<3;j++)for(let i=-11;i<=11;i++){
       const h=15+rand()*19;
-      cone(i*10,0,120-j*18,11+rand()*9,h-j*6,[0x768eaa,0x536f88,0x355c64][j],6);
+      cone(i*10,0,153-j*17,11+rand()*9,h-j*6,[0x768eaa,0x536f88,0x355c64][j],6);
     }
-    for(let i=0;i<75;i++)tree((rand()-.5)*85,62+rand()*7,4+rand()*10);
+    for(let i=0;i<75;i++)tree((rand()-.5)*85,95+rand()*11,4+rand()*10);
     // Road and adjoining verge, with wheel ruts and scattered small stones.
-    block(0,0,11,7,.035,26,level===1?0xbeb4a1:0xca9f6c);
+    block(0,0,1,7,.035,46,level===1?0xbeb4a1:0xca9f6c);
     if(level===1) {
       for(let s of [-1,1]){
-        block(s*9,.032,15,11,.035,12,0x4d979d);
+        block(s*16,.032,15,25,.035,12,0x4d979d);
+        for(let j=0;j<27;j++)block(s*(4+rand()*11),.07,10+rand()*10,.4+rand(),.01,.09,0x8fc9bf);
         for(let j=0;j<6;j++){
           block(s*3.35,0,9+j*2.3,.42,1.28,.44,0x9b9183);
           block(s*3.35,1.28,9+j*2.3,.56,.16,.56,0xccc5af);
@@ -137,32 +141,108 @@ function createWorld(canvas) {
       }
     }
     for(let s of [-1,1]){
-      block(s*1.95,.036,11,.19,.015,26,0xb68b5e);
-      for(let i=0;i<24;i++) tree(s*(6+rand()*15),rand()*24,3+rand()*10);
+      block(s*1.95,.036,1,.19,.015,46,0xb68b5e);
+      for(let i=0;i<24;i++){
+        const z=rand()*24,bank=level===1&&z>8&&z<22;
+        tree(s*(bank?30+rand()*6:6+rand()*15),z,3+rand()*10);
+      }
       for(let i=0;i<80;i++){
         const x=s*(3.4+rand()*4),z=rand()*23;
         if(level===1 && z>8)continue;
         cone(x,0,z,.08+rand()*.4,.17+rand()*.68,rand()>.5?0x646d34:0xb79c70,4);
       }
     }
+    // Continue the valley past the ramparts for the high shot.
+    for(let s of [-1,1]){
+      for(let j=0;j<42;j++){
+        const x=s*(31+rand()*19),z=18+rand()*78;
+        tree(x,z,4+rand()*8);
+      }
+      for(let j=0;j<16;j++)tree(s*(6+rand()*20),-1-rand()*20,3+rand()*9);
+      for(let z of [27,47,67,87])cone(s*(52+rand()*8),0,z,20,13+rand()*15,0x567260);
+    }
     for(let i=0;i<220;i++){
       block((rand()-.5)*7,.045,rand()*23,rand()*.29,.016,rand()*.23,rand()<.5?0xb68d61:0xe2b681);
     }
-    // Hide the courtyard until the camera clears the front wall.
-    for(let s of [-1,1]){
-      block(s*14,0,41,1,7,36,0x8b8373);
-      for(let j=0;j<5;j++)house(s*10.5,29+j*5.7,3+rand(),2+rand()*2);
-      for(let j=0;j<4;j++)tree(s*8,30+j*7,3+rand()*3);
+  }
+  function shadow(x,z,w,d){
+    const a=ring(x+.54,.091,z+.72,w,d);
+    face(a[0],a[1],a[2],a[3],level===1?0x998775:0x9c7955);
+  }
+  // A patrol shares a moving mesh, with separate guards stationed at the gate.
+  function guard(x,y,z){
+    const armor=level===2?0x303952:0x38495d,red=0xb9271d;
+    for(let s of [-1,1])block(x+s*.16,y,z,.22,.59,.32,0x372c33);
+    block(x,y+.48,z,.76,.73,.49,armor,.56,.49);
+    block(x,y+.77,z,.73,.12,.51,red);
+    block(x,y+1.14,z,.46,.5,.45,0xefaf72);
+    block(x,y+1.39,z-.24,.36,.07,.04,0x2c1e21);
+    block(x,y+1.53,z,.69,.13,.62,0x262733);
+    cone(x,y+1.66,z,.36,.33,armor);
+    cone(x,y+1.94,z,.13,.35,red);
+    block(x-.32,y+.46,z-.26,.49,.86,.15,red);
+    block(x-.32,y+.7,z-.36,.22,.29,.08,gold);
+    block(x+.43,y+.06,z,.075,2.42,.075,wood);
+    cone(x+.43,y+2.48,z,.14,.49,0xd1e6f1,4);
+    block(x+.43,y+2.22,z,.1,.23,.11,red,.37,.1,.19);
+  }
+  function market(x,z){
+    shadow(x,z,4,2.4);
+    for(let s of [-1,1])block(x+s*1.65,.09,z,.16,2.4,.16,wood);
+    block(x,.1,z,3.6,1,1.24,beam);
+    for(let j=-2;j<=2;j++){
+      block(x+j*.8,2.1,z-1.2,.8,.68,.13,j%2?0xfadeac:0xb14124,.8,.13,0,2.3);
+      cone(x+j*.7,1.1,z,.36,.48,j%2?0xf1a52e:0x87a249);
     }
-    block(0,0,59,29,7,1,0x89837c);
-    for(let i=-9;i<=9;i++)block(i*1.5,7,59,.85,.8,1,0x998f81);
-    for(let s of [-1,1])turret(s*11,58,9,4);
-    block(0,0,41,27,.04,34,0xc29869);
-    for(let z of [33,41,49])block(0,.042,z,27,.014,.85,0xe0be8e);
-    for(let i=-1;i<=1;i++)block(i*5,.04,41,2,.012,34,0xd9b081);
-    for(let i=0;i<85;i++){
-      const x=(rand()-.5)*16,z=26+rand()*28;
-      block(x,.058,z,rand()*.5,.012,rand()*.29,0xae835e);
+  }
+  function courtyard(targets){
+    const stone=level===0?0x93633e:level===1?0xb7a78b:0x828185;
+    block(0,0,57,54,.04,66,level===1?0xc2ab89:0xc99d6b);
+    for(let z of [30,38,49,61,78,85])block(0,.042,z,53,.021,2,0xe4c292);
+    for(let x of [-16,0,16])block(x,.065,56,x?2.3:4,.012,63,0xe7c493);
+    for(let i=0;i<220;i++){
+      block((rand()-.5)*51,.078,26+rand()*61,rand()*.65,.01,rand()*.38,0xb08b60);
+    }
+    for(let s of [-1,1]){
+      block(s*27,0,57,1.8,7,66,stone);
+      block(s*20,0,24,13,6.4,1.6,stone);
+      for(let j=0;j<32;j++)block(s*27,7,25+j*2,1.8,.88,1.16,stone);
+      for(let j=0;j<6;j++)block(s*(15+j*2),6.4,24,1.2,.9,1.6,stone);
+      for(let z of [25,56,89]){
+        turret(s*26,z,9,4);
+        flag(s*25,10,z,1.8,0xb62818,true);
+      }
+      for(let j=0;j<9;j++){
+        const x=s*(20+rand()*1.7),z=32+j*6.35,w=4.3+rand()*1.5;
+        shadow(x,z,w+1,4.7);house(x,z,w,2.6+rand()*2.1);
+        tree(s*(18+rand()*3),z+3,3+rand()*3);
+      }
+      for(let z of [32,45,59,72,84])guard(s*26.8,7,z);
+      for(let x of [6,13,20]){house(x*s,84,5,4);tree((x-3)*s,82,5)}
+      for(let z of [34,52,67,80])flag(s*15,0,z,2.2,0xac3826,true);
+    }
+    block(0,0,90,55,7,1.8,stone);
+    for(let i=-13;i<=13;i++)block(i*2,7,90,1.2,.95,1.8,stone);
+    turret(0,88,10,6);flag(-1.4,11,88,2.4,0xb41f26,true);
+    // Leave streets around every objective, varying the inner districts by layout.
+    for(let x of [-12,-5,5,12])for(let z of [34,42,51,59,68,76]){
+      if(targets.some(t=>Math.abs(x-t.spec[0])<7 && Math.abs(z-t.spec[1])<7))continue;
+      if(z===34 || rand()<.22)market(x,z);
+      else if(rand()<.37){
+        block(x,.08,z,5,.02,4,0x8c9e4f);
+        tree(x-1,z,4);tree(x+1,z+1,3);
+        for(let k=0;k<3;k++)block(x+k-1,.1,z-2,.92,.89,.88,wood);
+      }else{shadow(x,z,5,4.5);house(x,z,4.1,2.5+rand())}
+    }
+    // Drill ground and supply wagons along the gate road.
+    for(let s of [-1,1]){
+      for(let i=0;i<4;i++)guard(s*(3+i*1.7),.09,28.5);
+      for(let z of [40,56,71]){
+        const x=s*23.8;
+        block(x,.35,z,1.6,.35,3,wood);
+        for(let k=0;k<3;k++)block(x,.7,z-1+k,1.2,.83,.89,k%2?gold:beam);
+        for(let side of [-1,1])block(x+side*.89,.1,z,.17,1.14,1.14,dark);
+      }
     }
   }
   function front(){
@@ -194,6 +274,7 @@ function createWorld(canvas) {
         if(level===2)for(let j=0;j<8;j++)block(s*(2.6+j*1.53),H,24,.91,.77,1.9,c);
       }
       turret(s*5.65,24,H+.48,2.15);
+      guard(s*1.86,.08,21.25);guard(s*5.6,H-.42,23.36);
       flag(s*4.25,H+.14,23,1.49,s===1?0xffbb24:0x194684,false);
       if(!level){
         for(let y of [1.45,4.45]){
@@ -232,26 +313,82 @@ function createWorld(canvas) {
     block(0,0,23.57,.05,5.18,.08,0x321b17);
     for(let s of [-1,1])block(s*.35,2.48,23.38,.25,.44,.3,0xd69339);
   }
-  function tower(t){
-    const w=t.spec[2]*1.55;
-    block(.58,.065,.46,w+1,.012,w+1,0x866247);
-    block(0,0,0,w,.53,w,0x807569);
-    for(let s of [-1,1])for(let u of [-1,1]){
-      block(s*w*.41,.52,u*w*.41,.35,3.75,.35,wood);
-      block(s*w*.41,.58,u*w*.41,.2,2.4,.21,beam,.2,.21,-s*w*.82);
+  function drum(x,y,z,r,h,col,n=10){
+    function point(i,a){return [x+r*Math.sin(i*2*Math.PI/n),a,z+r*Math.cos(i*2*Math.PI/n)]}
+    for(let i=0;i<n;i++){
+      face(point(i,y),point(i+1,y),point(i+1,y+h),point(i,y+h),col,.9+.18*Math.sin(i*6.28/n));
+      tri(point(i,y+h),point(i+1,y+h),[x,y+h,z],col,1.1);
     }
-    block(0,3.1,0,w+.3,.36,w+.3,dark);
-    block(0,3.45,0,w,.55,w,0xb53720);
-    roof(0,4.32,0,w+.64,w+.64,false);
-    flag(-.49,5.05,0,1.85,0xeb301c,true);
-    block(0,2,-w*.5,1.17,1.5,.12,0xe72e15);
-    block(0,2.48,-w*.59,.46,.48,.16,0xffdd9b);
+  }
+  function objective(t){
+    const w=t.spec[2]*1.82,kind=t.spec[3],red=0xcb3722;
+    shadow(0,0,w+.5,w+.5);
+    block(0,.1,0,w,.38,w,0x88705b);
+    if(kind==='grain'){
+      for(let s of [-1,1]){
+        const x=s*w*.23;
+        drum(x,.48,.45,w*.22,3.86,0xe7a744);
+        for(let y of [.54,2.8,4.14])drum(x,y,.45,w*.226,.17,wood);
+        cone(x,4.3,.45,w*.27,2.1,0xffc552,12);
+        cone(x,5.95,.45,.48,.72,0xba6a27);
+      }
+      for(let j=-2;j<=2;j++)for(let i=0;i<(j%2?2:1);i++)
+        block(j*.95,i*.6+.49,-2,.93,.62,1,0xffdc8c,.69,.8);
+    }else if(kind==='armory'){
+      block(0,.48,.55,w*.88,3.03,w*.65,0xb92b1d);
+      roof(0,3.48,.55,w,w*.74,false);
+      block(0,3.64,.55,w,.32*w,w*.74,red,w*.67,.22);
+      for(let i=-2;i<=2;i++){
+        const x=i*.98;
+        drum(x,.5,-w*.38,.46,1.46,red,8);
+        for(let y of [.68,1.62])drum(x,y,-w*.38,.49,.16,0x372c32,8);
+        cone(x,1.96,-w*.38,.18,.37,0xffab32);
+      }
+      for(let s of [-1,1])block(s*1.22,2.25,-w*.25,.28,1.14,.24,0xffde89,.28,.24,-s*2.44);
+    }else if(kind==='camp'){
+      for(let j of [-1,0,1]){
+        const x=j*w*.29,z=j?-1.18:1.3,r=w*(j?.22:.32);
+        drum(x,.5,z,r,1.6,0xeddaac,8);
+        for(let i=0;i<8;i++){
+          const p=k=>[x+r*1.21*Math.cos(k*.7854),2.05,z+r*1.21*Math.sin(k*.7854)];
+          tri(p(i),p(i+1),[x,4.85-Math.abs(j),z],i%2?0x147f77:0x76c2a5);
+        }
+        block(x,.52,z-r,.85,1.38,.15,dark);
+      }
+    }else if(kind==='command'){
+      for(let j=0;j<2;j++){
+        const size=w-j*1.95,y=.5+j*3.18;
+        block(0,y,0,size-.7,2.56,size-.7,0xb74728);
+        for(let i=-1;i<=1;i++)block(i*size*.25,y, .32-size/2,.93,2.05,.16,dark);
+        roof(0,y+2.52,0,size+.65,size+.65,false);
+        block(0,y+2.59,0,size+.74,.13,size+.74,gold);
+      }
+    }else{
+      turret(0,0,7,w*.73);
+      for(let s of [-1,1])block(s*w*.19,2,-w*.37,.74,4,.2,0x205ea1);
+    }
+    const type=Siege.types[kind];
+    flag(-1,type.height-.7,.1,2.05,parseInt(type.color.slice(1),16),true);
   }
   function build(i,targets){
     for(let m of meshes)gl.deleteBuffer(m[0]);
     meshes.length=0;level=i;seed=400+i;
     background();front();floor=save();door();gate=save();
-    boards=targets.map(t=>{tower(t);return save()});
+    courtyard(targets);city=save();
+    for(let s of [-1,1])for(let z of [35,46,58,69,78])for(let j=0;j<3;j++)guard(s*16,.09,z+j*1.57);
+    patrol=save();
+    boards=targets.map(t=>{objective(t);return save()});
+    rubble=targets.map(t=>{
+      const size=t.spec[2],accent=parseInt(Siege.types[t.spec[3]].color.slice(1),16);
+      block(0,.1,0,size*1.86,.15,size*1.84,0x594637);
+      for(let k=0;k<39;k++){
+        const x=(rand()-.5)*size*2.25,z=(rand()-.5)*size*2;
+        const h=.22+rand()*1.25*(1-Math.abs(x)/size*.7);
+        block(x,.13,z,.4+rand(),h,.5+rand(),[0x52352a,0x7c6352,accent,slate,dark][k%5],.44,.42,rand()-.5);
+      }
+      for(let k=-1;k<=1;k++)block(k*1.37,.3,k*.7,.38,1+rand(),.42,wood,.28,.31,k*1.4,1.9);
+      return save();
+    });
   }
   function draw(m,x=0,y=0,z=0,f=0){
     gl.bindBuffer(gl.ARRAY_BUFFER,m[0]);
@@ -259,13 +396,20 @@ function createWorld(canvas) {
     gl.vertexAttribPointer(tint,3,gl.FLOAT,false,24,12);
     gl.uniform3f(shift,x,y,z);gl.uniform1f(fall,f);gl.drawArrays(gl.TRIANGLES,0,m[1]);
   }
-  function render(cam,targets,open){
+  function render(cam,targets,open,time){
     gl.viewport(0,0,canvas.width,canvas.height);
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     gl.uniform3fv(eye,cam.p);
     gl.uniform4f(lens,cam.f*2/cam.w,cam.f*2/cam.h,cam.c,cam.s);
     draw(floor);draw(gate,0,open*5.3);
-    targets.forEach((t,i)=>draw(boards[i],t.spec[0],0,t.spec[1],t.fall));
+    if(cam.p[1]<5 && open===0)return;
+    draw(city);
+    draw(patrol,0,Math.abs(Math.sin(time*6))*.09,1.85*Math.sin(time*.72));
+    targets.forEach((t,i)=>{
+      const x=t.spec[0],z=t.spec[1];
+      if(t.fall<.93)draw(boards[i],x,0,z,t.fall);
+      if(t.fall>.4)draw(rubble[i],x,0,z);
+    });
   }
   return {build,render};
 }

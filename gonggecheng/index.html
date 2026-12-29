@@ -15,14 +15,19 @@ p{margin:4px 0 22px;letter-spacing:1px}button{color:inherit;font:inherit;font-we
 #bar button{box-shadow:0 2px 6px #15395e2b}
 #title{font-weight:bold;text-shadow:0 2px 4px #192e42;font-size:18px;letter-spacing:2px;text-align:center}
 #count{display:block;font-size:13px;letter-spacing:1px;margin-top:5px}
+#goals{position:absolute;left:0;right:0;top:100%;margin-top:10px;display:flex;justify-content:center;pointer-events:none}
+#goals span{font-weight:bold;font-size:13px;padding:5px 8px;margin:0 2px;background:#142538ec;border:1px solid #ffffff37;border-radius:6px;white-space:nowrap}
+#goals .done{text-decoration:line-through;opacity:.72}
+@media(max-width:365px){#goals span{padding:4px;font-size:11px}}
+@media(max-height:690px){#bar{top:17px;top:calc(14px + var(--safe-area-inset-top,env(safe-area-inset-top,0px)))}}
 #menu button,#boot button{width:65%;margin:5px 0;min-height:46px}
 #menu button:first-of-type{color:#49250a;background:linear-gradient(#ffdd8b,#f5a849);border-color:#fff4ae}
 #menu small{color:#ffd57d;letter-spacing:4px;font-weight:bold}#bar[hidden]{display:none}
 </style></head>
 <body><main>
 <canvas id="scene"></canvas><canvas id="hud"></canvas>
-<div id="bar" hidden><button id="levels">选关</button><div id="title"><span id="name"></span><span id="count"></span></div><button id="sound">音效开</button></div>
-<div id="boot"><h1>攻个城</h1><p>拉弓越墙，击倒红旗塔</p><span id="loading">正在布置山寨…</span><button id="retry" hidden>重新加载</button></div>
+<div id="bar" hidden><button id="levels">选关</button><div id="title"><span id="name"></span><span id="count"></span></div><button id="sound">音效开</button><div id="goals"></div></div>
+<div id="boot"><h1>攻个城</h1><p>拉弓越墙，摧毁城内守备建筑</p><span id="loading">正在布置山寨…</span><button id="retry" hidden>重新加载</button></div>
 <div id="menu" hidden></div>
 <audio preload="auto" id="pull" src="./pull.wav"></audio>
 <audio preload="auto" id="release" src="./release.wav"></audio>
