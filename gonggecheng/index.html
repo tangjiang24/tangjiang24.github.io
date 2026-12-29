@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<title>攻个城</title>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;overflow:hidden;background:#172635;color:#fff8df;font:15px "Microsoft YaHei",sans-serif;touch-action:none}
+main{position:absolute;inset:0;top:0;bottom:0;left:0;right:0;max-width:76vh;margin:auto;overflow:hidden;background:radial-gradient(ellipse 28% 2% at 10% 23%,#ffffffa6,transparent),radial-gradient(ellipse 32% 3% at 88% 26%,#fffbefb5,transparent),radial-gradient(ellipse 45% 2% at 80% 28%,#fffbe8aa,transparent),linear-gradient(#2562a1,#8dc5e9 24%,#fde9c7 48%,#fff3d5)}
+canvas,#boot,#menu{position:absolute;top:0;left:0;width:100%;height:100%;touch-action:none}
+#boot,#menu{display:flex;text-align:center;align-items:center;justify-content:center;flex-direction:column;background:linear-gradient(#182d42ae,#182433e8)}
+#menu[hidden],#boot[hidden]{display:none}
+h1,h2{font: bold 38px serif;letter-spacing:4px;margin:10px 0;text-shadow:0 3px 4px #0006}
+p{margin:4px 0 22px;letter-spacing:1px}button{color:inherit;font:inherit;font-weight:bold;border:1px solid #fff5;border-radius:9px;background:#1e344ad9;min-height:42px;min-width:42px;padding:0 12px}
+#bar{position:absolute;top:55px;top:calc(50px + var(--safe-area-inset-top,env(safe-area-inset-top,0px)));left:14px;right:14px;display:flex;justify-content:space-between;align-items:center}
+#bar button{box-shadow:0 2px 6px #15395e2b}
+#title{font-weight:bold;text-shadow:0 2px 4px #192e42;font-size:18px;letter-spacing:2px;text-align:center}
+#count{display:block;font-size:13px;letter-spacing:1px;margin-top:5px}
+#menu button,#boot button{width:65%;margin:5px 0;min-height:46px}
+#menu button:first-of-type{color:#49250a;background:linear-gradient(#ffdd8b,#f5a849);border-color:#fff4ae}
+#menu small{color:#ffd57d;letter-spacing:4px;font-weight:bold}#bar[hidden]{display:none}
+</style></head>
+<body><main>
+<canvas id="scene"></canvas><canvas id="hud"></canvas>
+<div id="bar" hidden><button id="levels">选关</button><div id="title"><span id="name"></span><span id="count"></span></div><button id="sound">音效开</button></div>
+<div id="boot"><h1>攻个城</h1><p>拉弓越墙，击倒红旗塔</p><span id="loading">正在布置山寨…</span><button id="retry" hidden>重新加载</button></div>
+<div id="menu" hidden></div>
+<audio preload="auto" id="pull" src="./pull.wav"></audio>
+<audio preload="auto" id="release" src="./release.wav"></audio>
+<audio preload="auto" id="collapse" src="./collapse.wav"></audio>
+</main>
+<script src="./rules.js"></script><script src="./world.js"></script><script src="./play.js"></script>
+</body></html>
